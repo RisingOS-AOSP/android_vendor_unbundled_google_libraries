@@ -45,7 +45,8 @@ public class WsuPostProvisioningReceiver extends BroadcastReceiver {
         Log.d(TAG, "process the provisioned profiles, connect to the best available network.");
         String referrer = intent.getStringExtra(Intent.EXTRA_REFERRER_NAME);
         List<WifiNetworkSuggestion> profiles =
-                intent.getParcelableArrayListExtra(EXTRA_PROVISIONED_PROFILES);
+                intent.getParcelableArrayListExtra(
+                        EXTRA_PROVISIONED_PROFILES, WifiNetworkSuggestion.class);
         boolean usingSuggestionApi = intent.getBooleanExtra(EXTRA_USING_SUGGESTION_API, false);
         if (profiles == null || profiles.size() == 0 || TextUtils.isEmpty(referrer)) {
             Log.e(TAG, "Invalid data received, do nothing.");

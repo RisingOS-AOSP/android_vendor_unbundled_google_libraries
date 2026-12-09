@@ -7,6 +7,4 @@
     <string name="config_action_service" translatable="false"></string>
     <!-- Package name of the Pearl app. -->
     <string name="config_pearl_package" translatable="false"></string>
-    <!-- Stock ships this string empty in every locale. -->
-    <string name="reminder_description"></string>
 </resources>

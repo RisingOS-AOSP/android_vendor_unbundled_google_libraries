@@ -72,7 +72,7 @@ class ScreenRecordCameraManagerImpl(
                 synchronized(lock) { handleServiceDeath() }
             }
 
-            override fun onSubjectRegionChanged(region: Region?) {
+            override fun onSubjectRegionChanged(region: Region) {
                 synchronized(subjectRegionListeners) {
                     subjectRegionListeners.forEach { it.onSubjectRegionChanged(region) }
                 }

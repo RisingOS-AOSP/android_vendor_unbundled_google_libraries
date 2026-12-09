@@ -11,9 +11,9 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.IBinder
+import android.os.RemoteException
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
@@ -167,29 +167,36 @@ class PearlActionClientImpl(private val context: Context, private val userHandle
         }
     }
 
+    override suspend fun getRememberButtonLabel(containerId: Long): String? =
+        suspendCoroutine { continuation ->
+            val service = actionService
+            if (service == null) {
+                continuation.resume(null)
+                return@suspendCoroutine
+            }
+            try {
+                service.getRememberButtonLabel(
+                    containerId,
+                    object : IRememberButtonLabelCallback.Stub() {
+                        override fun onLabelReceived(label: String?) {
+                            continuation.resume(label)
+                        }
+                    },
+                )
+            } catch (e: RemoteException) {
+                Log.e(TAG, "Failed to get remember button label", e)
+                continuation.resume(null)
+            } catch (e: NoSuchMethodError) {
+                Log.e(TAG, "Older AIDL implementation does not support getRememberButtonLabel", e)
+                continuation.resume(null)
+            } catch (e: Exception) {
+                Log.e(TAG, "Unexpected error getting remember button label", e)
+                continuation.resume(null)
+            }
+        }
+
     override fun onScreenshotUriReady(containerId: Long, uri: Uri) {
         actionService?.onScreenshotUriReady(containerId, uri)
-    }
-
-    override fun getReminderButtonAppearance(): Pair<Drawable?, String> =
-        Pair(
-            context.getDrawable(R.drawable.notification_24),
-            context.getString(R.string.reminder_description),
-        )
-
-    override fun createAddReminderIntent(containerId: Long): Intent {
-        val pearlPackage = context.getString(R.string.config_pearl_package)
-        if (pearlPackage.isBlank()) {
-            Log.e(TAG, "Pearl package name is blank")
-            return Intent()
-        }
-        return Intent().apply {
-            action = ACTION_ADD_REMINDER
-            setPackage(pearlPackage)
-            putExtra(EXTRA_CONTAINER_ID, containerId)
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
     }
 
     override fun createScreenshotPreviewIntent(uri: Uri, containerId: Long): Intent {
@@ -212,7 +219,6 @@ class PearlActionClientImpl(private val context: Context, private val userHandle
 
     private companion object {
         const val PEARL_ENABLED = "pearl_enabled"
-        const val ACTION_ADD_REMINDER = "com.google.android.apps.pixel.pearl.ACTION_ADD_REMINDER"
         const val ACTION_SCREENSHOT_PREVIEW =
             "com.google.android.apps.pixel.pearl.ACTION_SCREENSHOT_PREVIEW"
         const val EXTRA_CONTAINER_ID = "container_id"

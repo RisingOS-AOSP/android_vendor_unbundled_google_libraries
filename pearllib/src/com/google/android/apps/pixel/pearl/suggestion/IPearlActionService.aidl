@@ -9,10 +9,11 @@ import android.content.ComponentName;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import com.google.android.apps.pixel.pearl.suggestion.IActionsStreamingCallback;
+import com.google.android.apps.pixel.pearl.suggestion.IRememberButtonLabelCallback;
 import com.google.android.apps.pixel.pearl.suggestion.IStatusUpdatedCallback;
 
-// The explicit IDs give stock's transaction codes 2 and 3. Nothing in the APK names a
-// method for code 1, so none is declared.
+// The explicit IDs give stock's transaction codes 2, 3 and 6. Nothing in the APK names a
+// method for codes 1, 4 or 5, so none is declared.
 oneway interface IPearlActionService {
     void saveScreenshotAndProvideActions(
             in Bitmap screenshot,
@@ -25,4 +26,6 @@ oneway interface IPearlActionService {
 
     // ??? Stock name unknown: SystemUIGoogle inlines the only call site.
     void onScreenshotUriReady(long containerId, in Uri uri) = 2;
+
+    void getRememberButtonLabel(long containerId, IRememberButtonLabelCallback callback) = 5;
 }

@@ -8,7 +8,6 @@ import android.app.assist.AssistContent
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.net.Uri
 
 // Stock lists a PearlActionClientKt facade (R8 removed it); the shared log tag is the only
@@ -38,12 +37,11 @@ interface PearlActionClient {
         onNewActions: (List<PearlAction>) -> Unit,
     )
 
+    /** Returns the remember button label for the saved screenshot, or null if there is none. */
+    suspend fun getRememberButtonLabel(containerId: Long): String?
+
     // ??? The names below are not in the APK: SystemUIGoogle inlines every call to them.
     fun onScreenshotUriReady(containerId: Long, uri: Uri)
-
-    fun getReminderButtonAppearance(): Pair<Drawable?, String>
-
-    fun createAddReminderIntent(containerId: Long): Intent
 
     fun createScreenshotPreviewIntent(uri: Uri, containerId: Long): Intent
 }

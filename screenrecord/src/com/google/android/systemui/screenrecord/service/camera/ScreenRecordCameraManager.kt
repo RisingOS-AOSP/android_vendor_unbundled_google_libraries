@@ -27,7 +27,7 @@ interface ScreenRecordCameraManager {
     }
 
     fun interface SubjectRegionListener {
-        fun onSubjectRegionChanged(region: Region?)
+        fun onSubjectRegionChanged(region: Region)
     }
 
     fun interface BackgroundColorAvailabilityChangedListener {
